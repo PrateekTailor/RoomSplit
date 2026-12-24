@@ -1,14 +1,14 @@
 import express from "express";
 import authmiddleware from "../../middleware/auth.js";
-import Creategroup from "../../controllers/group.controller.js";
+import {Creategroup, Getsingleuser, Getusergroup, joinusinginvitecode, updategroup,} from "../../controllers/group.controller.js";
 
 const router = express.Router();
 
 router.post("/groups",authmiddleware,Creategroup);
-// router.get("/groups",);
-// router.get("/groups/:groupId",);
-// router.post("/groups/join",);
-// router.patch("/groups/:groupsId",);
+router.get("/groups",authmiddleware,Getusergroup);
+router.get("/groups/:groupId",authmiddleware,Getsingleuser);
+router.post("/groups/join",authmiddleware,joinusinginvitecode);
+router.patch("/groups/:groupsId",authmiddleware,updategroup);
 // router.delete("/groups/:groupsId",);
 
 

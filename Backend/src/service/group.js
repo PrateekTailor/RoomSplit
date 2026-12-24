@@ -5,7 +5,7 @@ import groupmember from "../model/groupmember.js";
 
 const creategroupservice = async(Name,userId)=>{
     let session;
-    
+
     try {
     session = await mongoose.startSession();
 
@@ -35,5 +35,84 @@ const creategroupservice = async(Name,userId)=>{
         await session.endSession();
     }
 }
+const getusergroupservice = async(userId)=>{
+    try {
+        const membership = await groupmember.find({
+        userId:userId,
+    }).populate("groupId");
+    return membership;
+    } catch (error) {
+        throw error;
+    }
+}
+const getsinglegroupservice = async(groupId,userId)=>{
+    try {
+        const membership = await groupmember.findOne({
+        groupId:groupId,
+        userId:userId,
+    }).populate("groupId")
 
-export default creategroupservice;
+    if(!membership){
+        return null;
+    }
+    return membership.groupId;
+    } catch (error) {
+        console.log("found error to getting the single user",error);
+        throw error;
+    }
+}
+const joingroupservice = async(inviteCode,userId)=>{
+    try {
+        const Group = await group.findOne({inviteCode:inviteCode.trim().toUpperCase()})
+    if(!Group){
+        return {status:"not_found"};
+    }
+    const membership = await groupmember.findOne({
+        groupId:Group._id,
+        userId:userId,
+    });
+    if(membership){
+        return {status:"already_member"};
+    }
+    const createmembership = await groupmember.create({
+        userId:userId,
+        groupId:Group._id,
+        role:"member",
+    })
+    return {status:"joined",
+        group:Group,
+        membership:createmembership,
+    };
+    } catch (error) {
+        console.log(error);
+        throw error;
+    }
+}
+const updategroupservice = async(groupId,userId,Name)=>{
+    const Group = await group.findById(groupId);
+    if(!Group){
+        return {status:"not_found"};
+    }
+    const membership = await groupmember.findOne({
+        groupId:Group._id,
+        userId:userId,
+    })
+    if(!membership){
+        return {status:"forbidden"}
+    }
+    if(membership.role!=="admin"){
+        return {status:"forbidden"};
+    }
+    const updategroupname = await group.findByIdAndUpdate(
+        groupId,
+        {
+            name:Name,
+        },
+        {
+            new:true,
+            runValidators:true,
+        }
+    )
+    return updategroupname;
+}
+export {creategroupservice,getusergroupservice,getsinglegroupservice,joingroupservice,updategroupservice};
