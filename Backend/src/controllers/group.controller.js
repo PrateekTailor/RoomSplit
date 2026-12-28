@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import {creategroupservice, getsinglegroupservice, getusergroupservice, joingroupservice, updategroupservice} from "../service/group.js";
+import {creategroupservice, deletegroupservice, getsinglegroupservice, getusergroupservice, joingroupservice, updategroupservice} from "../service/group.js";
 
 const Creategroup = async(req,res)=>{
     try {
@@ -73,16 +73,16 @@ const joinusinginvitecode =async(req,res)=>{
 }
 const updategroup = async(req,res)=>{
     try {
-        const {groupId} = req.params;
+        const {groupsId} = req.params;
     const {Name} = req.body;
     const userId = req.user._id;
-    if(!mongoose.Types.ObjectId.isValid(groupId))   {
+    if(!mongoose.Types.ObjectId.isValid(groupsId))   {
         return res.status(400).json({message:"groupid is not valid objet"})
     }
     if(!Name){
         return res.status(400).json({message:"new Name are not given"})
     }
-    const updategroupname = await updategroupservice(groupId,userId,Name);
+    const updategroupname = await updategroupservice(groupsId,userId,Name);
     if(updategroupname.status === "not_found"){
         return res.status(404).json({message:"group are not found"})
     }
@@ -98,5 +98,33 @@ const updategroup = async(req,res)=>{
         return res.status(500).json({messgae:"has issue in updating group name"});
     }
 }
-export { Creategroup,Getusergroup,Getsingleuser,joinusinginvitecode,updategroup};
+const deletegroup = async(req,res)=>{
+    try {
+    const {groupsId} = req.params;
+
+    // console.log("req.params",req.params);
+    // console.log("groupId",groupId);
+    // console.log("valid",mongoose.Types.ObjectId.isValid(groupId));
+    
+    if(!mongoose.Types.ObjectId.isValid(groupsId)){
+        return res.status(400).json({message:"groupid is not valid"})
+    }
+    
+    const userId = req.user._id;
+    const deletionservice = await deletegroupservice(groupsId,userId);
+    if(deletionservice.status === "not_found"){
+        return res.status(404).json({message:"Group is not found"})
+    }
+    if(deletionservice.status === "forbidden"){
+        return res.status(403).json({message:"your req are not access"})
+    }
+    if(deletionservice.status === "deleted"){
+        return res.status(200).json({success:true,message:"Deleted",data:deletionservice})
+    }
+    return res.status(500).json({message:"unexpected service error"});
+} catch (error) {
+    return res.status(400).json({messgae:"error in service or controller in deletegroup"})
+}
+}
+export { Creategroup,Getusergroup,Getsingleuser,joinusinginvitecode,updategroup,deletegroup};
 

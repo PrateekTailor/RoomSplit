@@ -13,6 +13,11 @@ const expenseschema = new mongoose.Schema({
     amountpaise:{
         type:Number,
         required:true,
+        min:1,
+        validate:{
+            validator:Number.isInteger,
+            message:"Amount must be an Integer",
+        }
     },
     paidBy:{
         type:mongoose.Schema.Types.ObjectId,
@@ -24,14 +29,20 @@ const expenseschema = new mongoose.Schema({
             UserId:{
                 type:mongoose.Schema.Types.ObjectId,
                 ref:'user',
+                required:true,
             },
             SharePaise:{
                 type:Number,
                 required:true,
+                min:0,
+                validate:{
+                validator:Number.isInteger,
+                message:"Amount must be an Integer",
+               }
             }
         }
     ]
-})
+},{timestamps:true})
 
 const expense = mongoose.model("expense",expenseschema);
 

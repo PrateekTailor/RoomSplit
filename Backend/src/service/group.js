@@ -2,6 +2,11 @@ import mongoose from "mongoose"
 import Genreateinvitecode from "../utils/genreateinvitecode.js";
 import group from "../model/group.js";
 import groupmember from "../model/groupmember.js";
+import expense from "../model/expense.js";
+import personalladvance from "../model/personaladvance.js";
+import repayment from "../model/personaladvance.js";
+import settlement from "../model/settlement.js";
+import activitylog from "../model/activitylog.js";
 
 const creategroupservice = async(Name,userId)=>{
     let session;
@@ -109,10 +114,87 @@ const updategroupservice = async(groupId,userId,Name)=>{
             name:Name,
         },
         {
-            new:true,
+            returnDocument:"after",
             runValidators:true,
         }
     )
-    return updategroupname;
+    return{
+       status:"updated", 
+       updategroupname
+    }
 }
-export {creategroupservice,getusergroupservice,getsinglegroupservice,joingroupservice,updategroupservice};
+const deletegroupservice = async(groupsId,userId)=>{
+    let session;
+        
+    try {
+        session = await mongoose.startSession();
+        session.startTransaction();
+
+        const Group = await group.findById(groupsId).session(session);
+        if(!Group){
+            await session.abortTransaction();
+            return {status:"not_found"}
+        }
+        const membership = await groupmember.findOne({
+            groupId:Group._id,
+            userId:userId,
+        }).session(session);
+        if(!membership){
+            await session.abortTransaction();
+            return {status:"forbidden"}
+        }
+        if((membership.role !== "admin")){
+            await session.abortTransaction();
+            return {status:"forbidden"}
+        }
+        const adances = await personalladvance.find({
+            groupsId:Group._id
+        }).session(session);
+
+        const advanceIds = adances.map((advance)=>advance._id);
+
+        await repayment.deleteMany({
+            advanceId:{$in:advanceIds}
+        }).session(session);
+
+        await personalladvance.deleteMany({
+            groupsId:Group._id
+        }).session(session);
+
+        await expense.deleteMany({
+            groupsId:Group._id
+        }).session(session);
+
+        await settlement.deleteMany({
+            groupsId:Group._id,
+        }).session(session);
+
+        await activitylog.deleteMany({
+            groupsId:Group._id
+        }).session(session);
+
+        await groupmember.deleteMany({
+            groupsId:Group._id
+        }).session(session);
+
+        await group.deleteOne({
+            _id:Group._id
+        }).session(session);
+
+        await session.commitTransaction();
+
+        return {status:"deleted"};
+    } catch (error) {
+        console.log("delete service error",error);
+        
+         if(session?.inTransaction()){
+            await session.abortTransaction();
+        }
+        throw error;
+    } finally{
+        if(session){
+            await session.endSession();
+        }
+    }
+}
+export {creategroupservice,getusergroupservice,getsinglegroupservice,joingroupservice,updategroupservice,deletegroupservice};
