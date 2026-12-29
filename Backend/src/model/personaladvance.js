@@ -19,6 +19,18 @@ const personaladvanceschema = new mongoose.Schema({
     amountPaise:{
         type:Number,
         required:true,
+        min: 1,
+        validate:{
+            valodator:Number.isInteger,
+            message:"enter only integer not word"
+        }
+    },
+    description:{
+        type:String,
+        required:true,
+        trim:true,
+        minlength:2,
+        maxlength:200
     }
 },{timestamps:true})
 
