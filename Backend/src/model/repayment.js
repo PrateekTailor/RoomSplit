@@ -6,7 +6,7 @@ const repaymentschema = new mongoose.Schema({
         ref:'personaladvance',
         required:true,
     },
-    paidby:{
+    paidBy:{
         type:mongoose.Schema.Types.ObjectId,
         ref:'user',
         required:true,
@@ -19,6 +19,11 @@ const repaymentschema = new mongoose.Schema({
     amountPaise:{
         type:Number,
         required:true,
+        min:1,
+        validate:{
+            validator:Number.isInteger,
+            message:"Amount must be integer"
+        }
     }
 },{timestamps:true})
 

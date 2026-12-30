@@ -21,7 +21,7 @@ const personaladvanceschema = new mongoose.Schema({
         required:true,
         min: 1,
         validate:{
-            valodator:Number.isInteger,
+            validator:Number.isInteger,
             message:"enter only integer not word"
         }
     },

@@ -1,6 +1,6 @@
-import group from "../model/group";
-import groupmember from "../model/groupmember";
-import personaladvance from "../model/personaladvance";
+import group from "../model/group.js";
+import groupmember from "../model/groupmember.js";
+import personaladvance from "../model/personaladvance.js";
 
 
 const createpersonaladvanceservice = async(groupsId,userId,paidFor,amountPaise,description)=>{
@@ -29,7 +29,7 @@ const createpersonaladvanceservice = async(groupsId,userId,paidFor,amountPaise,d
     if(!Number.isInteger(amountPaise) || amountPaise <= 0){
         return {status:"invalid_amount"}
     }
-    if(typeof description !== String || description.trim().length === 0){
+    if(typeof description !== "string" || description.trim().length === 0){
         return {status:"invalid_description"}
     }
     const createpersonaladvance = await personaladvance.create({
@@ -60,7 +60,7 @@ const getallpersonaladvanceservice = async(groupsId,userId)=>{
     }
     const findpersonaladvance = await personaladvance.find({
         groupId:Group._id
-    }).populate("paidBy","name Email").populate("paidFor","name Email")
+    }).populate("paidBy","name email").populate("paidFor","name email")
     if(!findpersonaladvance){
         return {status:"personaladvance are not found"}
     }
@@ -108,13 +108,13 @@ const updatepersonaladvanceservice = async(groupsId,userId,advanceId,updatedata)
         return {status:"not_found"}
     }
     const membership = await groupmember.findOne({
-        groupId:groupsId,
+        groupId:Group._id,
         userId:userId
     })
     if(!membership){
         return {status:"forbidden"}
     }
-    const findpersonaladvance = await personaladvance({
+    const findpersonaladvance = await personaladvance.findOne({
         _id:advanceId,
         groupId:Group._id,
     })
@@ -122,7 +122,7 @@ const updatepersonaladvanceservice = async(groupsId,userId,advanceId,updatedata)
         return {status:"personal advance_not_found"}
     }
 
-    if(findpersonaladvance.paidBy.toString() === userId.toString()){
+    if(findpersonaladvance.paidBy.toString() !== userId.toString()){
         return {status:"forbidden"}
     }
 
@@ -208,7 +208,43 @@ const updatepersonaladvanceservice = async(groupsId,userId,advanceId,updatedata)
         };
    } catch (error) {
         console.log(error);
-        return { status: "server_error" };
+        throw error;
    }
 }
-export {createpersonaladvanceservice,getallpersonaladvanceservice,getsinglepersonaladvanceservice,updatepersonaladvanceservice};
+const deletepersonaladvanceservice = async(groupsId,userId,advanceId)=>{
+    try {
+        const Group = await group.findById(groupsId);
+    if(!Group){
+        return {status:"not_found"}
+    }
+    const membership = await groupmember.findOne({
+        groupId:Group._id,
+        userId:userId,
+    })
+    if(!membership){
+        return {status:"forbidden"}
+    }
+    const findpersonaladvance = await personaladvance.findOne({
+        _id:advanceId,
+        groupId:Group._id,
+    })
+    if(!findpersonaladvance){
+        return {status:"advance_not_found"}
+    }
+    if(findpersonaladvance.paidBy.toString() !== userId.toString()){
+        return {status:"forbidden"}
+    }
+    const deleteadvance = await personaladvance.findOneAndDelete({
+        _id:advanceId,
+        groupId:Group._id,
+    })
+    return {
+        status:"success",
+        deleteadvance,
+    }
+    } catch (error) {
+        console.log(error);
+        throw error;
+    }
+}
+export {createpersonaladvanceservice,getallpersonaladvanceservice,getsinglepersonaladvanceservice,updatepersonaladvanceservice,deletepersonaladvanceservice};

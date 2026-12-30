@@ -1,13 +1,14 @@
 import express from "express";
-import authmiddleware from "../../middleware/auth";
-import { createpseronaladvance, Getallpersonaladvance, getsinglepersonaladvance } from "../../controllers/personaladvance.controller";
+import authmiddleware from "../../middleware/auth.js";
+import { createpseronaladvance, deletepersonaladvance, Getallpersonaladvance, getsinglepersonaladvance, updatepersonaladvance } from "../../controllers/personaladvance.controller.js";
 
 const router = express.Router();
 
 router.post("/groups/:groupsId/advances",authmiddleware,createpseronaladvance);
 router.get("/groups/:groupsId/advances",authmiddleware,Getallpersonaladvance);
-router.get("/advances/:advanceId",authmiddleware,getsinglepersonaladvance);
-router.patch("/advances/:advanceId",authmiddleware,);
+router.get("/groups/:groupsId/advances/:advanceId",authmiddleware,getsinglepersonaladvance);
+router.patch("/groups/:groupsId/advances/:advanceId",authmiddleware,updatepersonaladvance);
+router.delete("/groups/:groupsId/advances/:advanceId",authmiddleware,deletepersonaladvance);
 
 export default router;
 
